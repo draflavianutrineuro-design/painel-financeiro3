@@ -139,7 +139,8 @@ function kpis(){
   ["Ganho no ano",R(tr),"12 meses de "+YEAR,"--c"],
   ["Gasto no ano",R(tg),"12 meses de "+YEAR,"--r"],["Investido no ano",R(ti),"saldo + aportes + rendimento","--g"],
   ["% do ganho investido",pct.toFixed(1).replace(".",",")+"%","investido ÷ ganho do mês","--y"]];
-  $("kpis").innerHTML=items.map(x=>`<div class="k" style="--col:var(${x[3]})"><small>${x[0]}</small><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
+  const box=$("kpis");if(box.children.length!==items.length)box.innerHTML=items.map(()=>'<div class="k"></div>').join("");
+  items.forEach((x,n)=>{const el=box.children[n];el.style.setProperty("--col",`var(${x[3]})`);el.innerHTML=`<small>${x[0]}</small><b>${x[1]}</b><em>${x[2]}</em>`});
 }
 function line(){
   const W=700,H=270,L=62,Rr=20,T=14,B=34,max=Math.max(100,...D.g,...D.i,...D.r)*1.1;
@@ -259,7 +260,7 @@ else svg.querySelectorAll("rect").forEach((r,k)=>{r.style.transformBox="fill-box
 const rv=[...document.querySelectorAll(".grid>.card")].map(el=>({el,c:1,seen:true}));let tick=0;
 function loop(){const vh=innerHeight,max=root.scrollHeight-vh;root.style.setProperty("--p",(max>0?scrollY/max:0).toFixed(4));let moving=false;
 rv.forEach(o=>{const r=o.el.getBoundingClientRect(),t=1;o.c+=(t-o.c)*.14;if(Math.abs(t-o.c)<.002)o.c=t;else moving=true;
-const e=o.c;o.el.style.opacity=e;o.el.style.transform=e===1?"":"translate3d(0,"+(1-e)*48+"px,0) scale("+(.97+.03*e)+")";
+const e=o.c;
 if(!o.seen&&e>.55){o.seen=true;o.el.querySelectorAll("svg").forEach(drawIn)}});
 tick=moving?requestAnimationFrame(loop):0}
 const kick=()=>{if(!tick)tick=requestAnimationFrame(loop)};
@@ -287,9 +288,13 @@ addEventListener("scroll",mark,{passive:true});addEventListener("resize",mark);m
 (function(){if(!("IntersectionObserver" in window)||!Element.prototype.animate)return;
 const els=[...document.querySelectorAll(".side,.bar,.wrap>header,.months,.legend,.k,.col>.card,.ivs,.grid>.card")],t0=performance.now();
 els.forEach(el=>el.style.opacity=0);
-const io=new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,wait=Math.max(0,750-(performance.now()-t0));io.unobserve(el);
-const a=el.animate([{opacity:0,translate:"0 24px"},{opacity:1,translate:"0 0"}],{duration:550,delay:wait+n++*80,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
-a.onfinish=()=>{el.style.opacity="";a.cancel()}})});
+let next=t0+750;
+const io=new IntersectionObserver(es=>{const vis=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left);
+let start=Math.max(performance.now(),next),last=null;
+vis.forEach(e=>{const el=e.target,top=e.boundingClientRect.top;if(last!==null&&top-last>8)start+=110;last=top;io.unobserve(el);
+const an=el.animate([{opacity:0,translate:"0 -18px"},{opacity:1,translate:"0 0"}],{duration:500,delay:start-performance.now(),easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
+an.onfinish=()=>{el.style.opacity="";an.cancel()}});
+if(vis.length)next=start+110});
 els.forEach(el=>io.observe(el));
 })();
 </script>
