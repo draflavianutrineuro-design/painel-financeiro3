@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -87,7 +88,7 @@ h1 .w{display:inline-block}h1 .w+.w{color:var(--mut)}
 </head>
 <body>
 <div class="wrap">
-<aside class="side"><div class="logo">◬</div><a href="#top"><b>▦</b>Painel</a><a href="#lanc"><b>＋</b>Lançar</a><a href="#list"><b>☰</b>Lista</a><a href="#graf"><b>⌁</b>Gráficos</a></aside><nav class="bar" id="top"><span class="brand">Painel Financeiro</span><div class="topnav"><a href="#top">Painel</a><a href="#lanc">Lançar</a><a href="#list">Lista</a><a href="#graf">Gráficos</a></div></nav><header><h1><span class="w">Painel</span> <span class="w">financeiro</span></h1><span id="ano"></span><span id="contab"></span></header>
+<aside class="side"><div class="logo">◬</div><a href="#top"><b>▦</b>Painel</a><a href="#lanc"><b>＋</b>Lançar</a><a href="#graf"><b>⌁</b>Gráficos</a></aside><nav class="bar" id="top"><span class="brand">Painel Financeiro</span><div class="topnav"><a href="#top">Painel</a><a href="#lanc">Lançar</a><a href="#graf">Gráficos</a></div></nav><header><h1><span class="w">Painel</span> <span class="w">financeiro</span></h1><span id="ano"></span><span id="contab"></span></header>
 <div class="months" id="months"></div>
 <p class="legend"><i></i>Ponto verde = mês que você está contabilizando agora</p>
 
@@ -279,7 +280,7 @@ document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.c
 </script>
 <script>
 (function(){const root=document.documentElement;
-const links=[...document.querySelectorAll(".side a,.topnav a")],ids=["top","lanc","list","graf"];let pin=null;
+const links=[...document.querySelectorAll(".side a,.topnav a")],ids=["top","lanc","graf"];let pin=null;
 function mark(){let cur="top",best=-Infinity;const y=scrollY,line=innerHeight*.4;
 if(y>10){ids.slice(1).forEach(id=>{const t=document.getElementById(id).getBoundingClientRect().top;if(t<=line&&t>best+5){best=t;cur=id}});
 if(y+innerHeight>=root.scrollHeight-4)cur="graf"}
