@@ -81,12 +81,16 @@ h1 .w{display:inline-block}h1 .w+.w{color:var(--mut)}
 @media(max-width:759px){.wrap{padding:12px 12px calc(96px + env(safe-area-inset-bottom,0px))}.topnav{display:none}
 .side{left:12px;right:12px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));flex-direction:row;justify-content:space-around;box-shadow:0 4px 24px rgba(0,0,0,.12)}.side a{height:52px}
 .card,.k{padding:16px;border-radius:20px}}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+html{scroll-behavior:smooth}
 .duo,.col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.duo>*,.col>*{margin:0;min-width:0}
 @media(min-width:1000px){.duo{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+#load{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-weight:700;color:var(--g);animation:bye .3s ease .7s forwards}
+#load i{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--g);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes bye{to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body>
+<div id="load" role="status"><i></i>Carregando painel</div>
 <div class="wrap">
 <aside class="side"><div class="logo">◬</div><a href="#top"><b>▦</b>Painel</a><a href="#lanc"><b>＋</b>Lançar</a><a href="#graf"><b>⌁</b>Gráficos</a></aside><nav class="bar" id="top"><span class="brand">Painel Financeiro</span><div class="topnav"><a href="#top">Painel</a><a href="#lanc">Lançar</a><a href="#graf">Gráficos</a></div></nav><header><h1><span class="w">Painel</span> <span class="w">financeiro</span></h1><span id="ano"></span><span id="contab"></span></header>
 <div class="months" id="months"></div>
@@ -169,7 +173,10 @@ function bars(){
 function tabs(){
   $("months").innerHTML=MES.map((m,k)=>`<button class="m${k===sel?" sel":""}${k===CUR?" cur":""}" data-k="${k}">${m}</button>`).join("");
   document.querySelectorAll(".m").forEach(b=>b.onclick=()=>{sel=+b.dataset.k;render()});
+  showMonth();
 }
+function showMonth(){const box=$("months"),b=box.querySelector(".m.sel");if(!b)return;const r=b.getBoundingClientRect(),o=box.getBoundingClientRect();box.scrollLeft+=r.left-o.left-(box.clientWidth-r.width)/2}
+addEventListener("load",showMonth);if(document.fonts)document.fonts.ready.then(showMonth);
 function render(){
   $("ano").textContent="Ano "+YEAR;
   $("contab").textContent="Contabilizando: "+MES[CUR];
@@ -234,7 +241,7 @@ render();
 </script>
 <script>
 (function(){
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,EXPO="cubic-bezier(.16,1,.3,1)",root=document.documentElement;
+const reduce=false,EXPO="cubic-bezier(.16,1,.3,1)",root=document.documentElement;
 /* odometro: valores dos cards contam ate o novo numero */
 const PV={},parse=t=>{const n=parseFloat(t.replace(/[^\d,]/g,"").replace(",","."))||0;return /[-\u2212]/.test(t)?-n:n};
 function fx(init){document.querySelectorAll(".k b").forEach((b,i)=>{const t=b.textContent,v=parse(t),from=PV[i]??0;PV[i]=v;if(reduce||init||from===v)return;
@@ -274,6 +281,16 @@ links.forEach(a=>a.addEventListener("click",()=>{pin=a.getAttribute("href").slic
 const free=e=>{if(!(e.target.closest&&e.target.closest(".side,.topnav"))){pin=null;requestAnimationFrame(mark)}};
 ["wheel","touchstart","pointerdown","keydown"].forEach(t=>addEventListener(t,free,{passive:true}));
 addEventListener("scroll",mark,{passive:true});addEventListener("resize",mark);mark();
+})();
+</script>
+<script>
+(function(){if(!("IntersectionObserver" in window)||!Element.prototype.animate)return;
+const els=[...document.querySelectorAll(".side,.bar,.wrap>header,.months,.legend,.k,.col>.card,.ivs,.grid>.card")],t0=performance.now();
+els.forEach(el=>el.style.opacity=0);
+const io=new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,wait=Math.max(0,750-(performance.now()-t0));io.unobserve(el);
+const a=el.animate([{opacity:0,translate:"0 24px"},{opacity:1,translate:"0 0"}],{duration:550,delay:wait+n++*80,easing:"cubic-bezier(.2,.7,.3,1)",fill:"both"});
+a.onfinish=()=>{el.style.opacity="";a.cancel()}})});
+els.forEach(el=>io.observe(el));
 })();
 </script>
 </body>
