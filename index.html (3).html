@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Painel Financeiro</title>
-<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#f2f3f3;--panel:#fff;--soft:#f4f5f5;--line:#e6e8e8;--tx:#121615;--mut:#737a78;--g:#0f8552;--dk:#0b6b41;--b:#0b5c39;--y:#b98500;--r:#d9465f;--c:#2188b8;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -75,16 +75,16 @@ line{stroke-dasharray:5 5}
 html.pre .side,html.pre header,html.pre .months,html.pre .legend,html.pre .entry,html.pre .inv,html.pre .k,html.pre .list,html.pre .ivs{opacity:0}
 html.pre h1 .w{clip-path:inset(100% 0 -14% 0)}
 h1 .w{display:inline-block}h1 .w+.w{color:var(--mut)}
-@media(min-width:1000px){.entry,.inv{grid-column:1/span 4}.list,.ivs{grid-column:5/-1}
-.list{max-height:420px;overflow:auto}
+@media(min-width:1000px){.list{max-height:420px;overflow:auto}
 .grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense}.wide{grid-column:span 2}}
 @media(max-width:999px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:759px){.wrap{padding:12px 12px calc(96px + env(safe-area-inset-bottom,0px))}.topnav{display:none}
 .side{left:12px;right:12px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));flex-direction:row;justify-content:space-around;box-shadow:0 4px 24px rgba(0,0,0,.12)}.side a{height:52px}
 .card,.k{padding:16px;border-radius:20px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.duo,.col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}.duo>*,.col>*{margin:0;min-width:0}
+@media(min-width:1000px){.duo{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 </style>
-<script>(function(){var d=document.documentElement;if(!('animate' in Element.prototype))return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('pre');setTimeout(function(){d.classList.remove('pre')},4000)})();</script>
 </head>
 <body>
 <div class="wrap">
@@ -94,7 +94,7 @@ h1 .w{display:inline-block}h1 .w+.w{color:var(--mut)}
 
 <div class="kpis" id="kpis"></div>
 
-<div class="card entry" id="lanc">
+<div class="duo"><div class="col"><div class="card entry" id="lanc">
   <h2 id="etit"></h2>
   <div><label for="dt">Dia</label><input id="dt" type="date"></div>
   <div><label for="tp">Tipo</label><select id="tp"><option value="g">Gasto</option><option value="r">Ganho</option><option value="i">Investimento</option></select></div>
@@ -105,7 +105,8 @@ h1 .w{display:inline-block}h1 .w+.w{color:var(--mut)}
 </div>
 
 <div class="card inv" id="inv"><h2>Investido no ano</h2><div><label for="bs">Já investido (saldo anterior, separado dos aportes do mês)</label><input id="bs" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div><button class="save" id="bsave">Salvar</button><p id="invsum"></p></div>
-<div class="card ivs" id="ivs"><h2>Meus investimentos <small>rendimento diário</small></h2><div class="selrow"><label for="selv">Selic atual (% ao ano)</label><input id="selv" type="number" step="0.01" inputmode="decimal"><button class="save" id="selsave">Atualizar</button><button class="save" id="selauto">Buscar agora</button><button class="save" id="selauto">Buscar automático</button><span id="selinfo"></span></div><div class="ivform"><div><label for="ivn">Investimento</label><input id="ivn" type="text" maxlength="40" placeholder="Ex.: CDB 110% CDI"></div><div><label for="ivt">Tipo</label><select id="ivt"><option value="fixa">Taxa fixa (% ao ano)</option><option value="cdi">% do CDI</option><option value="selic">% da Selic (Tesouro Selic)</option><option value="poup">Poupança</option><option value="var">Variável (ações, cripto)</option></select></div><div><label for="ivv">Valor (opcional)</label><input id="ivv" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Usa o investido no ano"></div><div><label for="ivr" id="ivrl">Rendimento (% ao ano)</label><input id="ivr" type="number" step="0.01" inputmode="decimal" placeholder="Ex.: 12,5"></div><button class="save" id="iadd">Adicionar</button></div><p class="hint">O valor sai automaticamente do que você investiu no ano e ainda não está em outro investimento; informe a taxa efetiva ao ano e ele cresce todo dia (dias corridos, sem IR/IOF). Para dividir em mais de um investimento, digite o valor de cada um. Esse valor está em "Já investido" ou nos aportes; aqui somamos só o rendimento ao total do ano. Para ações ou cripto, deixe 0% e use "Atualizar valor".</p><p class="hint" id="ivfree"></p><div id="ivl"></div></div>
+</div><div class="card ivs" id="ivs"><h2>Meus investimentos <small>rendimento diário</small></h2><div class="selrow"><label for="selv">Selic atual (% ao ano)</label><input id="selv" type="number" step="0.01" inputmode="decimal"><button class="save" id="selsave">Atualizar</button><button class="save" id="selauto">Buscar agora</button><button class="save" id="selauto">Buscar automático</button><span id="selinfo"></span></div><div class="ivform"><div><label for="ivn">Investimento</label><input id="ivn" type="text" maxlength="40" placeholder="Ex.: CDB 110% CDI"></div><div><label for="ivt">Tipo</label><select id="ivt"><option value="fixa">Taxa fixa (% ao ano)</option><option value="cdi">% do CDI</option><option value="selic">% da Selic (Tesouro Selic)</option><option value="poup">Poupança</option><option value="var">Variável (ações, cripto)</option></select></div><div><label for="ivv">Valor (opcional)</label><input id="ivv" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Usa o investido no ano"></div><div><label for="ivr" id="ivrl">Rendimento (% ao ano)</label><input id="ivr" type="number" step="0.01" inputmode="decimal" placeholder="Ex.: 12,5"></div><button class="save" id="iadd">Adicionar</button></div><p class="hint">O valor sai automaticamente do que você investiu no ano e ainda não está em outro investimento; informe a taxa efetiva ao ano e ele cresce todo dia (dias corridos, sem IR/IOF). Para dividir em mais de um investimento, digite o valor de cada um. Esse valor está em "Já investido" ou nos aportes; aqui somamos só o rendimento ao total do ano. Para ações ou cripto, deixe 0% e use "Atualizar valor".</p><p class="hint" id="ivfree"></p><div id="ivl"></div></div>
+</div>
 <div class="grid" id="graf">
   <div class="card wide"><h3>Ganhos, gastos e investimentos nos 12 meses</h3><div class="sc"><svg id="line" viewBox="0 0 700 270"></svg></div>
     <div class="leg"><span><i style="background:var(--r)"></i>Gastos</span><span><i style="background:var(--c)"></i>Ganhos</span><span><i style="background:var(--g)"></i>Investimentos</span></div></div>
@@ -232,27 +233,11 @@ let lastDay=dayN(today());setInterval(()=>{const d=dayN(today());if(d!==lastDay)
 render();
 </script>
 <script>
-(function(){const root=document.documentElement;if(!root.classList.contains("pre"))return;
-const EXPO="cubic-bezier(.16,1,.3,1)",SOFT="cubic-bezier(.22,.7,.25,1)",GLASS="cubic-bezier(.2,.75,.28,1)",S=matchMedia("(max-width: 640px)").matches?.86:1,run=[],q=x=>document.querySelector(x),qa=x=>[...document.querySelectorAll(x)];
-const A=(el,kf,d,dl,e)=>{if(el)run.push(el.animate(kf,{duration:d*S,delay:dl*S,easing:e,fill:"both"}))};
-const rise=(el,dl,d)=>A(el,[{clipPath:"inset(100% 0 -14% 0)",translate:"0 .16em"},{clipPath:"inset(-18% 0 -14% 0)",translate:"0 0"}],d,dl,EXPO);
-const lift=(el,dl,dist=".7em",d=560)=>A(el,[{opacity:0,translate:"0 "+dist},{opacity:1,translate:"0 0"}],d,dl,SOFT);
-const settle=(el,dl,d=760,from=.985,dist="1.1em")=>A(el,[{opacity:0,scale:from,translate:"0 "+dist},{opacity:1,scale:1,translate:"0 0"}],d,dl,GLASS);
-A(q(".side"),[{opacity:0,translate:matchMedia("(max-width: 759px)").matches?"0 26px":"-26px 0"},{opacity:1,translate:"0 0"}],700,0,GLASS);
-A(q(".logo"),[{rotate:"-90deg",scale:.6},{rotate:"0deg",scale:1}],900,150,EXPO);
-settle(q("header"),150,700,.99,".5em");
-qa("h1 .w").forEach((w,i)=>rise(w,330+i*90,900));
-lift(q(".months"),450,".8em",560);lift(q(".legend"),560,".6em",520);
-settle(q(".entry"),640,820,.985,"1.2em");
-qa(".k").forEach((k,i)=>settle(k,760+i*70,760,.985,"1em"));
-settle(q(".inv"),700,780,.985,"1.1em");settle(q(".ivs"),740,780,.985,"1.1em");lift(q(".list"),1200,".8em",600);
-Promise.all(run.map(a=>a.finished.catch(()=>{}))).then(()=>{root.classList.remove("pre");run.forEach(a=>a.cancel());run.length=0});
-})();
 (function(){
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,EXPO="cubic-bezier(.16,1,.3,1)",root=document.documentElement;
 /* odometro: valores dos cards contam ate o novo numero */
 const PV={},parse=t=>{const n=parseFloat(t.replace(/[^\d,]/g,"").replace(",","."))||0;return /[-\u2212]/.test(t)?-n:n};
-function fx(init){document.querySelectorAll(".k b").forEach((b,i)=>{const t=b.textContent,v=parse(t),from=PV[i]??0;PV[i]=v;if(reduce||from===v)return;
+function fx(init){document.querySelectorAll(".k b").forEach((b,i)=>{const t=b.textContent,v=parse(t),from=PV[i]??0;PV[i]=v;if(reduce||init||from===v)return;
 const money=t.includes("R$"),fmt=x=>money?R(x):x.toFixed(1).replace(".",",")+"%",t0=performance.now()+(init?900:0);
 const step=n=>{const k=Math.min(1,Math.max(0,(n-t0)/1100));b.textContent=fmt(from+(v-from)*(1-Math.pow(2,-10*k)));if(k<1)requestAnimationFrame(step);else b.textContent=t};
 b.textContent=fmt(from);requestAnimationFrame(step)})}
@@ -264,9 +249,9 @@ svg.querySelectorAll("path[opacity]").forEach(p=>p.animate([{opacity:0},{opacity
 if(svg.id==="line")svg.querySelectorAll("circle").forEach((c,k)=>{c.style.transformBox="fill-box";c.style.transformOrigin="center";c.animate([{opacity:0,scale:0},{opacity:1,scale:1}],{duration:500,delay:900+(k%12)*70,easing:EXPO,fill:"backwards"})});
 else svg.querySelectorAll("rect").forEach((r,k)=>{r.style.transformBox="fill-box";r.style.transformOrigin="50% 100%";r.animate([{transform:"scaleY(0)"},{transform:"scaleY(1)"}],{duration:900,delay:k*28,easing:EXPO,fill:"backwards"})})}
 /* rolagem continua: cada secao avanca e recua com a rolagem, com inercia */
-const rv=[...document.querySelectorAll(".grid>.card")].map(el=>({el,c:0,seen:false}));let tick=0;
+const rv=[...document.querySelectorAll(".grid>.card")].map(el=>({el,c:1,seen:true}));let tick=0;
 function loop(){const vh=innerHeight,max=root.scrollHeight-vh;root.style.setProperty("--p",(max>0?scrollY/max:0).toFixed(4));let moving=false;
-rv.forEach(o=>{const r=o.el.getBoundingClientRect(),t=reduce?1:Math.min(1,Math.max(0,(vh*.95-r.top)/(vh*.3)));o.c+=(t-o.c)*.14;if(Math.abs(t-o.c)<.002)o.c=t;else moving=true;
+rv.forEach(o=>{const r=o.el.getBoundingClientRect(),t=1;o.c+=(t-o.c)*.14;if(Math.abs(t-o.c)<.002)o.c=t;else moving=true;
 const e=o.c;o.el.style.opacity=e;o.el.style.transform=e===1?"":"translate3d(0,"+(1-e)*48+"px,0) scale("+(.97+.03*e)+")";
 if(!o.seen&&e>.55){o.seen=true;o.el.querySelectorAll("svg").forEach(drawIn)}});
 tick=moving?requestAnimationFrame(loop):0}
