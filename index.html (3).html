@@ -87,12 +87,20 @@ html{scroll-behavior:smooth}
 #load{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-weight:700;color:var(--g);animation:bye .3s ease .7s forwards}
 #load i{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--g);animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes bye{to{opacity:0;visibility:hidden}}
+#gate{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate[hidden],.conta[hidden],#gate [hidden]{display:none}
+#gate>div{background:#fff;border-radius:24px;padding:28px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center}
+.conta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.conta button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-weight:600;cursor:pointer}
+#sync{font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
+<div id="gate"><div><h2>Painel Financeiro</h2><p id="gmsg">Entre para ver seus dados no computador e no celular.</p><button class="save" id="entrar">Entrar com Google</button><button class="save" data-c="exp">Baixar cópia dos meus dados</button><button class="save" id="semlogin" hidden>Continuar sem login</button></div></div>
+<input type="file" id="arq" accept=".json" hidden>
 <div id="load" role="status"><i></i>Carregando painel</div>
 <div class="wrap">
-<aside class="side"><div class="logo">◬</div><a href="#top"><b>▦</b>Painel</a><a href="#lanc"><b>＋</b>Lançar</a><a href="#graf"><b>⌁</b>Gráficos</a></aside><nav class="bar" id="top"><span class="brand">Painel Financeiro</span><div class="topnav"><a href="#top">Painel</a><a href="#lanc">Lançar</a><a href="#graf">Gráficos</a></div></nav><header><h1><span class="w">Painel</span> <span class="w">financeiro</span></h1><span id="ano"></span><span id="contab"></span></header>
+<aside class="side"><div class="logo">◬</div><a href="#top"><b>▦</b>Painel</a><a href="#lanc"><b>＋</b>Lançar</a><a href="#graf"><b>⌁</b>Gráficos</a></aside><nav class="bar" id="top"><span class="brand">Painel Financeiro</span><div class="topnav"><a href="#top">Painel</a><a href="#lanc">Lançar</a><a href="#graf">Gráficos</a></div><div class="conta"><span id="sync" role="status"></span><button data-c="exp">Exportar</button><button data-c="imp">Importar</button><button id="sair" hidden>Sair</button></div></nav><header><h1><span class="w">Painel</span> <span class="w">financeiro</span></h1><span id="ano"></span><span id="contab"></span></header>
 <div class="months" id="months"></div>
 <p class="legend"><i></i>Ponto verde = mês que você está contabilizando agora</p>
 
@@ -297,6 +305,63 @@ an.onfinish=()=>{el.style.opacity="";an.cancel()}});
 if(vis.length)next=start+110});
 els.forEach(el=>io.observe(el));
 })();
+</script>
+<script>
+/* cópia dos dados e sincronização */
+const PF={
+ read(){const o={e:{},inv:{},base:BASE,sel:{s:SEL,c:CDIV||0,chk:CHK,src:SRC}};E.forEach(x=>o.e[x.id]=x);INV.forEach(x=>o.inv[x.id]=x);return o},
+ write(o){E=Object.values(o.e||{});INV=Object.values(o.inv||{}).sort((a,b)=>String(a.id).localeCompare(String(b.id)));BASE=o.base||0;if(o.sel&&o.sel.s>0){SEL=o.sel.s;CDIV=o.sel.c||null;CHK=o.sel.chk||"";SRC=o.sel.src||""}
+  persist();saveInv();saveRates();try{localStorage.setItem(K3,String(BASE))}catch(e){}selUI();render()}
+};
+(function(){const g=document.getElementById("gate"),arq=document.getElementById("arq");let owner=null;try{owner=localStorage.getItem("pf-uid")}catch(e){}
+g.hidden=!!owner&&location.protocol!=="file:";
+if(location.protocol==="file:"){document.getElementById("entrar").hidden=true;document.getElementById("gmsg").textContent="O login só funciona no site publicado. Para levar seus dados até lá, baixe uma cópia.";const b=document.getElementById("semlogin");b.hidden=false;b.onclick=()=>g.hidden=true}
+document.querySelectorAll('[data-c="exp"]').forEach(b=>b.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(PF.read())],{type:"application/json"}));a.download="painel-copia-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+document.querySelector('[data-c="imp"]').onclick=()=>arq.click();
+arq.onchange=async()=>{try{const n=JSON.parse(await arq.files[0].text());if(!n.e||!n.inv)throw 0;const c=PF.read();PF.write({e:{...n.e,...c.e},inv:{...n.inv,...c.inv},base:c.base||n.base,sel:c.sel});window.pfPush&&window.pfPush();alert("Cópia importada.")}catch(e){alert("Não foi possível ler esse arquivo.")}arq.value=""};
+})();
+</script>
+<script type="module">
+if(location.protocol!=="file:"){
+const $=id=>document.getElementById(id),msg=t=>{$("gmsg").textContent=t;$("sync").textContent=t};
+try{
+const V="https://www.gstatic.com/firebasejs/13.5.0/";
+const [A,U,F]=await Promise.all(["app","auth","firestore"].map(n=>import(V+"firebase-"+n+".js")));
+const app=A.initializeApp({apiKey:"AIzaSyCxOJcQa8OWkFmzKyWZdUNP1Ds5UryGBgs",authDomain:"painel-financeiro-55bc9.firebaseapp.com",projectId:"painel-financeiro-55bc9",storageBucket:"painel-financeiro-55bc9.firebasestorage.app",messagingSenderId:"555824132513",appId:"1:555824132513:web:053fc1d31087bfef459be0"});
+const auth=U.getAuth(app),db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+const LK="pf-sync-"+YEAR,str=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
+let ref=null,last=null,stops=[];
+const keep=()=>{try{localStorage.setItem(LK,str(last))}catch(e){}};
+const fail=e=>msg("Erro na sincronização ("+(e.code||e.message)+")");
+function push(){if(!ref)return;const c=PF.read(),main={},year={};
+ const diff=k=>{const d={};for(const id in c[k])if(str(c[k][id])!==str(last[k][id]))d[id]=c[k][id];for(const id in last[k])if(!(id in c[k]))d[id]=F.deleteField();return Object.keys(d).length?d:null};
+ const e=diff("e"),inv=diff("inv");if(e)year.e=e;if(inv)main.inv=inv;if(c.base!==last.base)year.base=c.base;if(str(c.sel)!==str(last.sel))main.sel=c.sel;
+ last=c;keep();const w=[];if(Object.keys(main).length)w.push(F.setDoc(ref.main,main,{merge:true}));if(Object.keys(year).length)w.push(F.setDoc(ref.year,year,{merge:true}));
+ if(w.length){$("sync").textContent="Salvando...";Promise.all(w).then(()=>$("sync").textContent="Salvo na nuvem",fail)}}
+window.pfPush=push;
+const got={};
+function apply(){if(!got.main||!got.year)return;push();const c=PF.read(),n={e:got.year.data.e||{},inv:got.main.data.inv||{},base:got.year.data.base||0,sel:got.main.data.sel||c.sel};
+ if(str(n)!==str(c)){PF.write(n);last=PF.read();keep()}$("sync").textContent="Sincronizado"}
+async function enter(user){
+ const r={main:F.doc(db,"users",user.uid),year:F.doc(db,"users",user.uid,"anos",String(YEAR))};
+ let owner=localStorage.getItem("pf-uid");
+ if(owner===user.uid){try{last=JSON.parse(localStorage.getItem(LK))}catch(e){}}
+ else{const [m,y]=await Promise.all([F.getDocFromServer(r.main),F.getDocFromServer(r.year)]);
+  if(owner)PF.write({});
+  const c=PF.read();last={e:{},inv:{},base:y.data()?.base?c.base:0,sel:m.data()?.sel?c.sel:null};
+  localStorage.setItem("pf-uid",user.uid)}
+ last=last||{e:{},inv:{},base:0,sel:PF.read().sel};
+ ref=r;push();$("gate").hidden=true;$("sair").hidden=false;
+ for(const k of ["main","year"])stops.push(F.onSnapshot(r[k],{includeMetadataChanges:true},d=>{if(!d.exists()&&d.metadata.fromCache)return;got[k]={data:d.data()||{}};apply()},fail))}
+U.onAuthStateChanged(auth,u=>{if(u)enter(u).catch(fail);else{$("gate").hidden=false}});
+$("entrar").onclick=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(e=>msg("Não foi possível entrar ("+e.code+")"));
+$("sair").onclick=async()=>{if(!confirm("Sair e apagar os dados deste aparelho? Os dados já salvos continuam na nuvem."))return;
+ push();await Promise.race([F.waitForPendingWrites(db).then(()=>true),new Promise(r=>setTimeout(r,5000))]).then(async ok=>{if(!ok){alert("Ainda há dados não enviados. Conecte à internet e tente de novo.");return}
+ stops.forEach(f=>f());ref=null;Object.keys(localStorage).filter(k=>k.startsWith("painel-financeiro")||k.startsWith("pf-")).forEach(k=>localStorage.removeItem(k));await U.signOut(auth);location.reload()})};
+["click","keydown"].forEach(t=>document.addEventListener(t,()=>setTimeout(push,0)));
+setInterval(push,4000);
+}catch(e){console.error(e);msg("Não foi possível carregar o login em "+(location.host||location.protocol)+". Abra o painel no endereço publicado, direto no Chrome. Detalhe: "+(e.code||e.message));$("entrar").hidden=true;const b=$("semlogin");b.hidden=false;b.onclick=()=>$("gate").hidden=true}
+}
 </script>
 </body>
 </html>
